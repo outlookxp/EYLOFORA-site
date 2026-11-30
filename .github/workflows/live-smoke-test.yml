@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
   workflow_run:
     workflows:
-      - Deploy GitHub Pages
+      - Deploy Cloudflare Pages
     types:
       - completed
 
@@ -35,6 +35,11 @@ jobs:
           grep --fixed-strings '<title>EYLOFORA | Decorative Objects, Tabletop Pieces & Accessories</title>' homepage.html
           grep --fixed-strings 'Objects with character for everyday spaces.' homepage.html
           grep --fixed-strings 'eylofora887@gmail.com' homepage.html
+
+          curl "${curl_args[@]}" --head https://eylofora.com/ | tr -d '\r' | grep --ignore-case '^server: cloudflare'
+
+          not_found_status=$(curl --silent --show-error --output /dev/null --write-out '%{http_code}' https://eylofora.com/this-page-does-not-exist)
+          test "$not_found_status" = '404'
 
           curl "${curl_args[@]}" https://eylofora.com/robots.txt --output robots.txt
           grep --fixed-strings 'Sitemap: https://eylofora.com/sitemap.xml' robots.txt
