@@ -18,6 +18,17 @@
   <script>
     window.dataLayer = window.dataLayer || [];
     function gtag(){dataLayer.push(arguments);}
+    try {
+      var url = new URL(location.href);
+      if (url.searchParams.get("internal") === "1") {
+        localStorage.setItem("eylofora_internal", "1");
+        url.searchParams.delete("internal");
+        history.replaceState(null, "", url.pathname + url.search + url.hash);
+      }
+      if (localStorage.getItem("eylofora_internal") === "1") {
+        gtag("set", { traffic_type: "internal" });
+      }
+    } catch (error) {}
     gtag("js", new Date());
     gtag("config", "G-B1GYXHQB1G");
   </script>
